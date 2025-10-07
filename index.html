@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kakisa Online Ticket Booking</title>
+  <!-- Load Font Awesome from jsDelivr (no SRI/integrity to avoid blocking if hashes mismatch) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/all.min.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background: rgba(0, 0, 0, 0.7); /* black with transparency */
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 10;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .logo {
+      height: 70px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    /* Hamburger button (hidden on desktop) */
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 40px;
+      height: 30px;
+      padding: 0;
+      margin: 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 3px;
+      background: #f15a24;
+      margin: 6px 0;
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.2s ease;
+    }
+
+    .hamburger.active span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+    /* Responsive: collapse nav into an off-canvas panel */
+    @media (max-width: 768px) {
+      .nav-links {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: 240px;
+        background: rgba(0,0,0,0.95);
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 80px;
+        padding-left: 20px;
+        gap: 20px;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      }
+
+      .nav-links.open { transform: translateX(0); }
+
+      .nav-links li { width: 100%; }
+
+      .nav-links a { color: white; font-size: 18px; display: block; padding: 8px 0; }
+
+      .hamburger { display: block; position: absolute; right: 18px; top: 18px; }
+
+      .navbar { padding: 10px 20px; }
+  /* Keep the navbar visible (logo + hamburger) while off-canvas menu is open */
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #f15a24;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .hero {
+      position: relative;
+      height: 400px;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 1s ease-in-out;
+      margin-top: 0px; /* space for fixed navbar */
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .booking-box {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f15a24;
+      color: white;
+      padding: 10px 70px;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    .booking-box h2 {
+      margin: 0;
+    }
+
+    .booking-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .booking-form input,
+    .booking-form button {
+      padding: 10px;
+      border: none;
+      border-radius: 3px;
+      font-size: 15px;
+    }
+
+    .booking-form input[type="text"],
+    .booking-form input[type="number"],
+    .booking-form input[type="date"] {
+      width: 120px;
+    }
+
+    .booking-form button {
+      background-color: white;
+      color: #f15a24;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .booking-form button:hover {
+      background-color: #ffe5d0;
+    }
+
+    .advantages {
+  text-align: center;
+  padding: 60px 40px;
+  background: #f7f7f7;
+}
+
+.advantages h2 {
+  color: #333;
+  margin-bottom: 40px;
+  font-size: 28px;
+}
+
+.advantage-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px;
+}
+
+.advantage-box {
+  background: white;
+  padding: 20px;
+  width: 250px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.advantage-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+
+.advantage-box img {
+  height: 60px;
+  margin-bottom: 15px;
+}
+
+.advantage-box h3 {
+  color: #f15a24;
+  margin: 10px 0 5px;
+}
+
+.advantage-box p {
+  font-size: 14px;
+  color: #555;
+}
+
+.popular-tickets {
+  text-align: center;
+  padding: 50px 20px;
+  background-color: #e6e6e6;
+}
+
+.popular-tickets h2 {
+  color: #333;
+  font-size: 26px;
+  margin-bottom: 30px;
+}
+
+.ticket-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.ticket-box {
+  background: white;
+  width: 300px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ticket-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+.ticket-box img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.ticket-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  font-weight: bold;
+}
+
+.ticket-info h3 {
+  color: #f15a24;
+  margin: 0;
+  font-size: 16px;
+}
+
+.ticket-info p {
+  color: #333;
+  font-size: 14px;
+}
+
+.book-btn-container {
+  text-align: center;
+  margin: 40px 0 60px;
+}
+
+.book-btn {
+  background-color: #f15a24;
+  color: white;
+  border: none;
+  padding: 14px 40px;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.book-btn:hover {
+  background-color: #ff7733;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.book-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  background-color: #f15a24;
+  color: white;
+  padding: 40px 20px 20px;
+  font-family: Arial, sans-serif;
+}
+
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 30px;
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  padding-bottom: 20px;
+}
+
+.footer-section {
+  flex: 1;
+  min-width: 200px;
+}
+
+.footer-section h3 {
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.footer-section p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.social-icons a {
+  color: white;
+  margin-right: 10px;
+  font-size: 20px;
+  transition: color 0.3s;
+}
+
+.social-icons a:hover {
+  color: #ffddc1;
+}
+
+.play-badge {
+  width: 120px;
+  margin-top: 10px;
+}
+
+.powered-logo {
+  width: 120px;
+  margin-top: 10px;
+}
+
+.footer-bottom {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.footer-bottom a {
+  color: white;
+  text-decoration: none;
+  margin: 0 5px;
+}
+
+.footer-bottom a:hover {
+  text-decoration: underline;
+}
+
+/* ===== CHAT BOX ===== */
+.chat-icon {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: #084715;
+  color: white;
+  border-radius: 50%;
+  width: 70px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  z-index: 1000;
+  transition: transform 0.3s;
+}
+
+.chat-icon:hover {
+  transform: scale(1.1);
+}
+
+.chat-box {
+  display: none;
+  position: fixed;
+  bottom: 90px;
+  right: 25px;
+  width: 300px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.chat-header {
+  background: #f15a24;
+  color: white;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-body {
+  padding: 10px;
+  height: 200px;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.chat-footer {
+  display: flex;
+  border-top: 1px solid #ccc;
+}
+
+.chat-footer input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+.chat-footer button {
+  background: #f15a24;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.chat-footer button:hover {
+  background: #ff7733;
+}
+
+.social-icons a:hover {
+  color: #ffddc1;
+}
+
+.social-icons a:nth-child(1):hover { color: #1877f2; } /* Facebook */
+.social-icons a:nth-child(2):hover { color: #1da1f2; } /* X / Twitter */
+.social-icons a:nth-child(3):hover { color: #e4405f; } /* Instagram */
+.social-icons a:nth-child(4):hover { color: #25D366; } /* WhatsApp */
+
+
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <img src="logo-removebg-preview (1).png" alt="Tahmeed Logo" class="logo">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Print Ticket</a></li>
+        <li><a href="#">Sign In / Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="overlay"></div>
+    <div class="booking-box">
+      <h2>Book » Pay » Travel</h2>
+      <p>Easy, safer and Convenient booking</p>
+      <form class="booking-form">
+        <input type="text" placeholder="From">
+        <input type="text" placeholder="To">
+        <input type="number" min="1" value="1">
+        <input type="date" value="2025-10-07">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="advantages">
+  <h2>WHY YOU SHOULD CHOOSE US</h2>
+  <div class="advantage-container">
+
+    <div class="advantage-box">
+      <img src="time.jpg" alt="Lipa Na Mpesa">
+      <h3>Reliable and On-Time Service</h3>
+      <p>The company values punctuality, ensuring that all trips depart and arrive according to schedule.
+</p>
+    </div>
+
+    <div class="advantage-box">
+      <img src="conf.jpg" alt="We Care">
+      <h3>Comfortable and Spacious Buses</h3>
+      <p>Kikase buses are designed with wide seats, air conditioning, and enough legroom to ensure a smooth and relaxing journey</p>
+    </div>
+
+    <div class="advantage-box">
+      <img src="aff.jpg" alt="No 1 Bus">
+      <h3>Affordable Fares</h3>
+      <p>Kikase offers competitive prices, giving passengers quality service at an affordable cost.
+</p>
+    </div>
+
+    <div class="advantage-box">
+      <img src="safe.jpg" alt="Sleeping Coach">
+      <h3>Safe and Secure Travel</h3>
+      <p> Safety comes first, with professional drivers, well-maintained buses, and strict adherence to road safety rules.
+</p>
+    </div>
+
+    <div class="advantage-box">
+      <img src="easy.jpg" alt="Full Amenities">
+      <h3>Easy Booking Options</h3>
+      <p> Passengers can easily book tickets online or through mobile platforms, saving time and effort.
+
+</p>
+    </div>
+
+    <div class="advantage-box">
+      <img src="cus.jpg" alt="Comfort">
+      <h3>Excellent Customer Care</h3>
+      <p>Kikase Bus has friendly staff who are always ready to assist passengers and make their travel experience enjoyable.
+</p>
+    </div>
+
+  </div>
+</section>
+
+<section class="popular-tickets">
+  <h2>Popular Bus Ticket</h2>
+  <div class="ticket-container">
+
+    <div class="ticket-box">
+      <img src="soroti.jpg" alt="Kisumu Dala!">
+      <div class="ticket-info">
+        <h3>SOROTI CITY</h3>
+        <p>UGX 50000</p>
+      </div>
+    </div>
+
+    <div class="ticket-box">
+      <img src="gulu.jpg" alt="Twende Arusha">
+      <div class="ticket-info">
+        <h3>GULU CITY</h3>
+        <p>UGX 40000</p>
+      </div>
+    </div>
+
+    <div class="ticket-box">
+      <img src="moroto.jpg" alt="Tuvuke Boarder Kampala">
+      <div class="ticket-info">
+        <h3>MOROTO TOWN</h3>
+        <p>UGX 55000</p>
+      </div>
+    </div>
+
+    <div class="ticket-box">
+      <img src="lira.jpg" alt="Dar es Salaam Mpo">
+      <div class="ticket-info">
+        <h3>LIRA TOWN</h3>
+        <p>UGX 40000</p>
+      </div>
+    </div>
+
+    <div class="ticket-box">
+      <img src="adj.jpg" alt="Nairobi Tuko Poa">
+      <div class="ticket-info">
+        <h3>ADJUMANI TOWN</h3>
+        <p>UGX 65000</p>
+      </div>
+    </div>
+
+    <div class="ticket-box">
+      <img src="mbale.jpg" alt="Mombasa Hoye">
+      <div class="ticket-info">
+        <h3>MBALE TOWN</h3>
+        <p>UGX 20000</p>
+      </div>
+    </div>
+
+     <div class="ticket-box">
+      <img src="nebbi.jpg"Mombasa Hoye>
+      <div class="ticket-info">
+        <h3>NEBBI TOWN</h3>
+        <p>UGX 70000</p>
+      </div>
+    </div>
+
+     <div class="ticket-box">
+      <img src="nakasongola.jpg" alt="Mombasa Hoye">
+      <div class="ticket-info">
+        <h3>NAKASONGOLA</h3>
+        <p>KES 1000</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="book-btn-container">
+  <button class="book-btn">Book Your Ticket Now</button>
+</div>
+
+
+<!-- ======= Footer Section ======= -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-section">
+      <h3>Follow Us</h3>
+    <div class="social-icons">
+  <a href="#"><i class="fab fa-facebook-f"></i></a>
+  <a href="#"><i class="fab fa-x-twitter"></i></a>
+  <a href="#"><i class="fab fa-instagram"></i></a>
+  <a href="#"><i class="fab fa-whatsapp"></i></a>
+</div>
+
+
+      <a href="#"><img src="googleplay.png" alt="Google Play" class="play-badge"></a>
+    </div>
+
+    <div class="footer-section">
+      <h3>Top Destinations</h3>
+      <p>Kampala - Gulu</p>
+      <p>Kampala - Lira</p>
+      <p>Kampala - Mbale</p>
+      <p>Soroti - Kampala</p>
+      <p>Soroti - Gulu</p>
+      <p>Kampala - Kitgum</p>
+    </div>
+
+    <div class="footer-section">
+      <h3>Booking Offices</h3>
+      <p><strong>Kampala Office:</strong><br>Ground Floor, Zahra Building<br>River Rd, Kampala<br>Ticket Management: +256 763860855</p>
+      <p><strong>Gulu Office:</strong><br>Gulu mall<br>Akbul Avenue<br>Mwenbe Tayari</p>
+    </div>
+
+    <div class="footer-section powered">
+      <h3>Powered by:</h3>
+      <img src="" alt="CODE WITH BLAIR" class="powered-logo">
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <a href="#">About Us</a> |
+    <a href="#">Privacy Policy</a> |
+    <a href="#">Terms & Conditions</a>
+    <p>Copyright © 2025. Kakise Transporters. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<!-- ======= Chat Box ======= -->
+<div class="chat-icon" onclick="toggleChat()">
+  💬
+</div>
+
+<div class="chat-box" id="chatBox">
+  <div class="chat-header">
+    <h4>Need Help?</h4>
+    <button onclick="toggleChat()">✖</button>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <p><strong>Support:</strong> Hi there! How can we assist you today?</p>
+  </div>
+  <div class="chat-footer">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+  <script>
+    const images = [
+      "11.jpg",
+      "12.jpg",
+      "13.jpg",
+      "14.jpg"
+    ];
+
+    let current = 0;
+    const hero = document.getElementById("hero");
+
+    function changeBackground() {
+      hero.style.backgroundImage = `url('${images[current]}')`;
+      current = (current + 1) % images.length;
+    }
+
+    // start slideshow
+    changeBackground();
+    setInterval(changeBackground, 4000);
+
+    
+  </script>
+ 
+<script>
+  function toggleChat() {
+    const chatBox = document.getElementById('chatBox');
+    chatBox.style.display = (chatBox.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const body = document.getElementById('chatBody');
+    if (input.value.trim() !== '') {
+      const msg = document.createElement('p');
+      msg.innerHTML = `<strong>You:</strong> ${input.value}`;
+      body.appendChild(msg);
+      input.value = '';
+      body.scrollTop = body.scrollHeight;
+    }
+  }
+
+    // Hamburger menu toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navLinks = document.querySelector('.nav-links');
+    const navbar = document.querySelector('.navbar');
+    if (hamburgerBtn && navLinks) {
+      hamburgerBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('open');
+        hamburgerBtn.classList.toggle('active');
+      });
+
+      // Close the menu when a link is clicked (mobile)
+      navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (navLinks.classList.contains('open')) {
+          navLinks.classList.remove('open');
+          hamburgerBtn.classList.remove('active');
+        }
+      }));
+    }
+</script>
+
+</body>
+</html>
